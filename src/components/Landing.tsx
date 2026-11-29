@@ -40,8 +40,8 @@ export default function Landing({ onNavigate }: LandingProps) {
         ga4Tracking.landingPageView();
     }, []);
 
-    const handleCTAClick = () => {
-        ga4Tracking.landingCTAClick();
+    const handleCTAClick = (location: string) => {
+        ga4Tracking.landingCTAClick(location);
         onNavigate('chat');
     };
 
@@ -49,223 +49,129 @@ export default function Landing({ onNavigate }: LandingProps) {
         <div className="landing-container">
             <div className="content-wrapper">
                 <main className="landing-main-simple">
-                    {/* 1. HEADLINE — copy que converte, com hierarquia visual refinada */}
-                    <h1 className="hero-headline">
-                        <span className="headline-primary">
-                            Crees que ser un hombre 'bueno, paciente y comprensivo'
-                            <span className="highlight-orange"> es lo que la traerá de vuelta?</span>
-                        </span>
-                        <span className="headline-secondary">
-                            Sí, eso es exactamente lo que el hombre que ella dejó de desear piensa
-                            mientras ve <span className="highlight-orange">cómo su propia relación se muere</span>.
-                        </span>
-                    </h1>
+                    {/* 0. PROGRESSO — o teste já começou */}
+                    <div className="progress">
+                        <div className="progress-bar"><span /></div>
+                        <span className="progress-label">Tu análisis: 0%</span>
+                    </div>
 
-                    {/* 2. SUB — o que ele vai descobrir */}
+                    {/* 1. PRINT — a cena do resultado (ela escreve para ele) */}
+                    <p className="print-lead">Así le escribe ella a un hombre que activó el disparador correcto:</p>
+                    <img
+                        className="print-img"
+                        src="/img/landing-print-whatsapp.webp"
+                        width={780}
+                        height={924}
+                        alt="Conversación de WhatsApp: ella le escribe"
+                        fetchPriority="high"
+                        decoding="async"
+                    />
+
+                    {/* 2. TÍTULO + SUB */}
+                    <h1 className="hero-headline">
+                        Ella responde a 1 de 3 disparadores. <span className="hl">Si usas el equivocado, se aleja más.</span>
+                    </h1>
                     <p className="hero-sub">
-                        Responde 6 preguntas y te digo el <strong>próximo paso exacto</strong> para que ella vuelva a verte.
+                        Con el correcto, es ella la que te busca. Aunque te haya bloqueado, te deje en visto o ya esté con otro.
                     </p>
 
-                    {/* 3. CTA — o motor de conversão (urgência de tempo) */}
+                    {/* 3. PERGUNTA + SÍ */}
+                    <p className="hero-question">¿Quieres saber cuál de los 3 funciona con ella y en qué momento usarlo?</p>
                     <div className="cta-section">
-                        <button className="cta-button" onClick={handleCTAClick}>
+                        <button className="cta-button" onClick={() => handleCTAClick('landing_si')}>
                             <span className="cta-glow"></span>
-                            <span className="cta-icon">⏰</span>
-                            <span className="cta-text">DESCUBRIR EL PRÓXIMO PASO</span>
+                            <span className="cta-text">SÍ, QUIERO SABERLO →</span>
                         </button>
-                        <p className="cta-micro">2 minutos · 100% anónimo</p>
+                        <button className="cta-secondary" onClick={() => handleCTAClick('landing_si_con_otro')}>
+                            Sí, pero ya está con otro →
+                        </button>
+                        <p className="cta-micro">🔒 100% anónimo · 2 minutos · +9.000 hombres ya lo hicieron</p>
                     </div>
                 </main>
-
-                {/* 4. FOOTER — segurança */}
-                <footer className="landing-footer">
-                    <p className="disclaimer">🔒 100% anónimo • Sin juicio • Sin email</p>
-                </footer>
             </div>
 
             <style jsx="true">{`
                 .landing-container {
-                    min-height: 100vh;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    position: relative;
+                    min-height: 100%;
                     background: #000;
-                    overflow: hidden;
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
                 }
+                .landing-container * { font-family: inherit; }
                 .content-wrapper {
-                    position: relative;
-                    z-index: 2;
                     width: 100%;
-                    max-width: 760px;
-                    padding: 2rem 2rem 1rem;
+                    max-width: 480px;
+                    margin: 0 auto;
+                    padding: 14px 16px 28px;
                 }
                 .landing-main-simple {
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    justify-content: center;
                     text-align: center;
-                    gap: 1.75rem;
-                    min-height: 72vh;
+                    gap: 14px;
                 }
 
-                /* ===== HEADLINE — hierarquia por tamanho + opacidade ===== */
+                /* ===== PROGRESSO ===== */
+                .progress { width: 100%; display: flex; align-items: center; gap: 10px; }
+                .progress-bar { flex: 1; height: 6px; border-radius: 6px; background: rgba(255,255,255,0.12); overflow: hidden; }
+                .progress-bar span { display: block; width: 8%; height: 100%; background: #ff3b3b; border-radius: 6px; }
+                .progress-label { font-size: 12px; color: rgba(255,255,255,0.6); white-space: nowrap; }
+
+                /* ===== PRINT ===== */
+                .print-lead {
+                    font-size: 16px; line-height: 1.35; font-weight: 600;
+                    color: rgba(255,255,255,0.9); margin: 4px 0 0;
+                }
+                .print-img {
+                    width: 100%; max-width: 340px; height: auto;
+                    border-radius: 14px; display: block;
+                    box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+                }
+
+                /* ===== TÍTULO ===== */
                 .hero-headline {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.9rem;
-                    max-width: 680px;
-                    margin: 0;
+                    font-size: 23px; line-height: 1.25; font-weight: 800;
+                    color: #fff; letter-spacing: -0.2px; margin: 6px 0 0;
                 }
-                .headline-primary {
-                    font-size: 1.9rem;
-                    line-height: 1.28;
-                    font-weight: 800;
-                    color: #fff;
-                    letter-spacing: -0.3px;
-                }
-                .headline-secondary {
-                    font-size: 1.05rem;
-                    line-height: 1.5;
-                    font-weight: 600;
-                    color: rgba(255, 255, 255, 0.82);
-                }
-                .highlight-orange {
-                    background: linear-gradient(135deg, #FFB800 0%, #FF8C00 100%);
-                    -webkit-background-clip: text;
-                    -webkit-text-fill-color: transparent;
-                    background-clip: text;
-                    font-weight: 800;
-                }
-
-                /* ===== SUB ===== */
+                .hl { color: #ff4d4d; }
                 .hero-sub {
-                    font-size: 1.1rem;
-                    line-height: 1.55;
-                    color: rgba(255, 255, 255, 0.92);
-                    max-width: 520px;
-                    margin: 0;
+                    font-size: 16px; line-height: 1.45;
+                    color: rgba(255,255,255,0.85); margin: 0;
                 }
-                .hero-sub strong {
-                    color: #fff;
-                    font-weight: 700;
+                .hero-question {
+                    font-size: 17px; line-height: 1.4; font-weight: 700;
+                    color: #fff; margin: 4px 0 0;
                 }
 
-                /* ===== CTA — urgência (vermelho + relógio + pulso) ===== */
-                .cta-section {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    gap: 0.6rem;
-                    width: 100%;
-                }
+                /* ===== CTA ===== */
+                .landing-container .cta-section { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; margin: 6px 0 0; }
                 .cta-button {
+                    width: 100%;
                     background: linear-gradient(135deg, #ff3b3b 0%, #ff6b6b 100%);
-                    color: #fff;
-                    border: none;
-                    border-radius: 16px;
-                    padding: 1.4rem 2.5rem;
-                    font-size: 1.25rem;
-                    font-weight: 700;
-                    text-transform: uppercase;
-                    letter-spacing: 0.8px;
-                    cursor: pointer;
-                    transition: all 0.3s ease;
+                    color: #fff; border: none; border-radius: 14px;
+                    padding: 18px 16px; font-size: 18px; font-weight: 800; letter-spacing: 0.3px;
+                    cursor: pointer; position: relative; overflow: hidden;
                     box-shadow: 0 8px 24px rgba(255, 59, 59, 0.4);
-                    position: relative;
-                    overflow: hidden;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 0.8rem;
-                    min-width: min(90%, 560px);
-                    z-index: 1;
                     animation: pulse-cta 2s ease-in-out infinite;
                 }
                 @keyframes pulse-cta {
-                    0%, 100% {
-                        transform: scale(1);
-                        box-shadow: 0 8px 24px rgba(255, 59, 59, 0.4);
-                    }
-                    50% {
-                        transform: scale(1.04);
-                        box-shadow: 0 12px 32px rgba(255, 59, 59, 0.7);
-                    }
+                    0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(255, 59, 59, 0.4); }
+                    50% { transform: scale(1.03); box-shadow: 0 12px 32px rgba(255, 59, 59, 0.7); }
                 }
-                .cta-button:hover {
-                    transform: translateY(-3px) scale(1.04);
-                    box-shadow: 0 12px 32px rgba(255, 59, 59, 0.6);
-                    animation: none;
-                }
-                .cta-button:active {
-                    transform: translateY(-1px) scale(1.02);
-                }
-                .cta-icon {
-                    font-size: 1.7rem;
-                    position: relative;
-                    z-index: 2;
-                    animation: tick 1.6s ease-in-out infinite;
-                }
-                @keyframes tick {
-                    0%, 100% { transform: rotate(0deg) scale(1); }
-                    50% { transform: rotate(-6deg) scale(1.08); }
-                }
-                .cta-text {
-                    position: relative;
-                    z-index: 2;
-                }
+                .cta-text { position: relative; z-index: 2; }
                 .cta-glow {
-                    position: absolute;
-                    top: 0; left: 0;
-                    width: 100%; height: 100%;
+                    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
                     background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-                    animation: glow-slide 3s infinite;
-                    z-index: 1;
-                    pointer-events: none; /* ✅ CORREÇÃO #1: não intercepta o clique/toque */
+                    animation: glow-slide 3s infinite; z-index: 1; pointer-events: none;
                 }
-                @keyframes glow-slide {
-                    0% { transform: translateX(-100%); }
-                    100% { transform: translateX(100%); }
+                @keyframes glow-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+                .cta-secondary {
+                    width: 100%; background: transparent; color: #fff;
+                    border: 1.5px solid rgba(255,255,255,0.35); border-radius: 14px;
+                    padding: 14px 16px; font-size: 16px; font-weight: 600; cursor: pointer;
                 }
-                .cta-micro {
-                    font-size: 0.9rem;
-                    color: rgba(255, 255, 255, 0.55);
-                    margin: 0;
-                }
-
-                /* ===== FOOTER ===== */
-                .landing-footer {
-                    text-align: center;
-                    padding: 1.5rem 0 0.5rem;
-                }
-                .disclaimer {
-                    font-size: 0.85rem;
-                    color: rgba(255, 255, 255, 0.5);
-                    margin: 0;
-                }
-
-                /* ===== RESPONSIVO ===== */
-                @media (max-width: 768px) {
-                    .content-wrapper { padding: 1.5rem 1.25rem 0.5rem; }
-                    .landing-main-simple { gap: 1.5rem; min-height: auto; }
-                    .headline-primary { font-size: 1.6rem; }
-                    .headline-secondary { font-size: 0.98rem; }
-                    .cta-button { padding: 1.25rem 1.75rem; font-size: 1.1rem; min-width: 100%; }
-                }
-                @media (max-width: 480px) {
-                    .headline-primary { font-size: 1.42rem; }
-                    .headline-secondary { font-size: 0.92rem; }
-                    .hero-sub { font-size: 1rem; }
-                    /* ✅ CORREÇÃO #2: mantém o CTA em uma única linha no mobile */
-                    .cta-button {
-                        padding: 1.05rem 1rem;
-                        font-size: 0.92rem;
-                        gap: 0.5rem;
-                        letter-spacing: 0.3px;
-                    }
-                    .cta-icon { font-size: 1.3rem; }
-                }
+                .cta-secondary:active { background: rgba(255,255,255,0.08); }
+                .cta-micro { font-size: 13px; color: rgba(255,255,255,0.55); margin: 2px 0 0; }
             `}</style>
         </div>
     );
