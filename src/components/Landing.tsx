@@ -55,8 +55,8 @@ export default function Landing({ onNavigate }: LandingProps) {
                         <span className="progress-label">Tu análisis: 0%</span>
                     </div>
 
-                    {/* 1. PRINT — a cena do resultado (ela escreve para ele) */}
-                    <p className="print-lead">Así le escribe ella a un hombre que activó el disparador correcto:</p>
+                    {/* 1. TÍTULO CURTO + PRINT — a cena do resultado (ela escreve para ele) */}
+                    <h1 className="print-lead">Así le escribe ella cuando usas el <span className="hl">disparador correcto</span>:</h1>
                     <img
                         className="print-img"
                         src="/img/landing-print-whatsapp.webp"
@@ -67,26 +67,25 @@ export default function Landing({ onNavigate }: LandingProps) {
                         decoding="async"
                     />
 
-                    {/* 2. TÍTULO + SUB */}
-                    <h1 className="hero-headline">
-                        Ella responde a 1 de 3 disparadores. <span className="hl">Si usas el equivocado, se aleja más.</span>
-                    </h1>
-                    <p className="hero-sub">
-                        Con el correcto, es ella la que te busca. Aunque te haya bloqueado, te deje en visto o ya esté con otro.
-                    </p>
-
-                    {/* 3. PERGUNTA + SÍ */}
-                    <p className="hero-question">¿Quieres saber cuál de los 3 funciona con ella y en qué momento usarlo?</p>
+                    {/* 2. BOTÕES — visíveis na primeira tela */}
                     <div className="cta-section">
                         <button className="cta-button" onClick={() => handleCTAClick('landing_si')}>
                             <span className="cta-glow"></span>
-                            <span className="cta-text">SÍ, QUIERO SABERLO →</span>
+                            <span className="cta-text">SÍ, QUIERO SABER CUÁL ES EL MÍO →</span>
                         </button>
                         <button className="cta-secondary" onClick={() => handleCTAClick('landing_si_con_otro')}>
                             Sí, pero ya está con otro →
                         </button>
-                        <p className="cta-micro">🔒 100% anónimo · 2 minutos · +9.000 hombres ya lo hicieron</p>
                     </div>
+
+                    {/* 3. EXPLICAÇÃO — para quem rola */}
+                    <p className="hero-headline">
+                        Ella responde a 1 de 3 disparadores. <span className="hl">Si usas el equivocado, se aleja más.</span>
+                    </p>
+                    <p className="hero-sub">
+                        Con el correcto, es ella la que te busca. Aunque te haya bloqueado, te deje en visto o ya esté con otro.
+                    </p>
+                    <p className="cta-micro">🔒 100% anónimo · 2 minutos · +9.000 hombres ya lo hicieron</p>
                 </main>
             </div>
 
@@ -119,28 +118,24 @@ export default function Landing({ onNavigate }: LandingProps) {
 
                 /* ===== PRINT ===== */
                 .print-lead {
-                    font-size: 16px; line-height: 1.35; font-weight: 600;
-                    color: rgba(255,255,255,0.9); margin: 4px 0 0;
+                    font-size: 21px; line-height: 1.25; font-weight: 800;
+                    color: #fff; letter-spacing: -0.2px; margin: 2px 0 0;
                 }
                 .print-img {
-                    width: 100%; max-width: 340px; height: auto;
+                    width: 100%; max-width: 300px; height: auto;
                     border-radius: 14px; display: block;
                     box-shadow: 0 6px 24px rgba(0,0,0,0.6);
                 }
 
                 /* ===== TÍTULO ===== */
                 .hero-headline {
-                    font-size: 23px; line-height: 1.25; font-weight: 800;
-                    color: #fff; letter-spacing: -0.2px; margin: 6px 0 0;
+                    font-size: 20px; line-height: 1.3; font-weight: 800;
+                    color: #fff; letter-spacing: -0.2px; margin: 18px 0 0;
                 }
                 .hl { color: #ff4d4d; }
                 .hero-sub {
                     font-size: 16px; line-height: 1.45;
                     color: rgba(255,255,255,0.85); margin: 0;
-                }
-                .hero-question {
-                    font-size: 17px; line-height: 1.4; font-weight: 700;
-                    color: #fff; margin: 4px 0 0;
                 }
 
                 /* ===== CTA ===== */
@@ -149,7 +144,7 @@ export default function Landing({ onNavigate }: LandingProps) {
                     width: 100%;
                     background: linear-gradient(135deg, #ff3b3b 0%, #ff6b6b 100%);
                     color: #fff; border: none; border-radius: 14px;
-                    padding: 18px 16px; font-size: 18px; font-weight: 800; letter-spacing: 0.3px;
+                    padding: 17px 12px; font-size: 17px; font-weight: 800; letter-spacing: 0.2px;
                     cursor: pointer; position: relative; overflow: hidden;
                     box-shadow: 0 8px 24px rgba(255, 59, 59, 0.4);
                     animation: pulse-cta 2s ease-in-out infinite;
