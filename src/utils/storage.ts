@@ -4,7 +4,7 @@ const STORAGE_KEYS = {
   QUIZ_DATA: 'quiz_data',
   UTM_PARAMS: 'utm_params',
   USER_COUNT: 'user_count',
-  SPOTS_LEFT: 'spots_left',
+  SPOTS_LEFT: 'revisiones_left',
 };
 
 export const storage = {
@@ -55,7 +55,7 @@ export const storage = {
 
   getSpotsLeft: (): number => {
     const spots = localStorage.getItem(STORAGE_KEYS.SPOTS_LEFT);
-    return spots ? parseInt(spots, 10) : 50;
+    return spots ? parseInt(spots, 10) : 8;
   },
 
   setSpotsLeft: (spots: number) => {

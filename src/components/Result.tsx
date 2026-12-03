@@ -144,7 +144,7 @@ export default function Result({ onNavigate }: ResultProps) {
 
         const spotsInterval = setInterval(() => {
             setSpotsLeft(prev => {
-                if (prev > 15) {
+                if (prev > 3) {
                     const newSpots = prev - 1;
                     storage.setSpotsLeft(newSpots);
                     ga4Tracking.spotsUpdated(newSpots);

@@ -135,19 +135,32 @@ export default function PaginaOferta({
     // Oferta v4 (22/11, copies/oferta-v4.md): o Esencial é o "plan de tu caso" (sem o ❌ vermelho "sin lo de tu caso");
     // os ❌ ficam cinza. O Completo vira "para casos críticos" + execução (mensagens, emergência, Sophia).
     const itensFaltantes = [
+        'Sophia revisa tu primer mensaje',
         'Protocolo de Emergencia de tu caso',
         'Mensajes listos de tu disparador',
-        'Sophia te escribe personalmente',
         'Círculo privado'
     ];
     // 19/11: bloqueado E ela com outro → o disparador dele é La Pérdida, então o item do caso é o módulo «Si ya está con otro»
     const bloqueoConOtro = scenario === 'bloqueo' && ['RELACIÓN SERIA', 'SALIENDO CASUAL', 'VARIAS PERSONAS'].includes(quizData.exSituation || '');
     const casoConOtro = scenario === 'con_otro' || bloqueoConOtro;
+    // Teste reconquistaprp 02/12: oferta do $27 com "Sophia revisa tu primer mensaje" (copies/oferta-fechamento-derick/OFERTA-27-REVISION-v2.md)
     const subtituloCompleto =
-        casoConOtro ? 'Para casos críticos: si ya está con otro'
-        : scenario === 'bloqueo' ? 'Para casos críticos: si te bloqueó'
-        : scenario === 'mismo_techo' ? 'Para casos críticos: si la sigues viendo (casa, hijos o trabajo)'
-        : 'Para no perder tu Ventana: con todo lo que tu caso necesita';
+        casoConOtro ? 'Para que tu primer mensaje no la empuje más hacia él'
+        : scenario === 'bloqueo' ? 'Para que tu primer paso no cierre más la puerta'
+        : scenario === 'mismo_techo' ? 'Para que lo primero que le digas no suene a lo de siempre'
+        : scenario === 'canal_abierto' ? 'Para que tu próxima respuesta la haga verte distinto'
+        : scenario === 'ruptura_reciente' ? 'Para que tu primer mensaje no sea el que la aleja'
+        : 'Para que el mensaje que rompe el silencio sea el correcto';
+    const viveJuntosRev = quizData.currentSituation === 'VIVIMOS JUNTOS PERO DISTANTES';
+    const revisionLinea =
+        scenario === 'bloqueo' ? 'Y antes de dar tu primer paso, Sophia lo revisa contigo.'
+        : viveJuntosRev ? 'Y antes de hablarle en casa, Sophia revisa lo que le vas a decir.'
+        : scenario === 'canal_abierto' ? 'Y antes de contestarle otra vez, Sophia revisa tu respuesta.'
+        : 'Y antes de que le mandes nada, Sophia revisa tu primer mensaje.';
+    const revisionTitulo =
+        scenario === 'bloqueo' ? 'Sophia revisa tu primer paso antes de que lo des'
+        : viveJuntosRev ? 'Sophia revisa lo primero que le vas a decir antes de que se lo digas'
+        : 'Sophia revisa tu primer mensaje antes de que lo mandes';
 
     // 5 variáveis × 4 cenários
     const scenarioContent = {
@@ -194,12 +207,12 @@ export default function PaginaOferta({
             }
         },
         recomendacion_plan: {
-            contacto_cero: 'Para tu caso te recomiendo el Plan Completo: además de los 3 disparadores, incluye el Mapa de señales para saber cuándo romper el silencio sin arriesgar nada.',
-            con_otro: 'Para tu caso te recomiendo el Plan Completo: incluye el Protocolo La Pérdida (si ya está con otro), que es justo tu situación.',
-            bloqueo: 'Para tu caso te recomiendo el Plan Completo: te muestra cuál es el primer paso correcto para no cerrar más la puerta, y cómo leer las señales cuando empiece a abrirse.',
-            canal_abierto: 'Para tu caso te recomiendo el Plan Completo: incluye el Mapa de señales, para saber cuándo avanzar sin perder el contacto que ya tienen.',
-            ruptura_reciente: 'Para tu caso te recomiendo el Plan Completo: incluye el Mapa de señales, para saber si está volviendo y cuándo dar el siguiente paso.',
-            mismo_techo: 'Para tu caso te recomiendo el Plan Completo: incluye el Protocolo Mismo Techo, para cuando todavía la ves (por la casa o por los hijos) y no puedes desaparecer.'
+            contacto_cero: 'Para tu caso te recomiendo el Plan Completo. Cuando llegue el momento de romper el silencio, no vas a mandar ese mensaje solo: primero me lo mandas a mí.',
+            con_otro: 'Para tu caso te recomiendo el Plan Completo. Incluye el Protocolo La Pérdida, que es justo tu situación. Y antes de escribirle mientras está con él, me mandas tu mensaje y lo reviso.',
+            bloqueo: 'Para tu caso te recomiendo el Plan Completo. Te muestra el primer paso correcto mientras te tiene bloqueado, y yo reviso ese paso antes de que lo des.',
+            canal_abierto: 'Para tu caso te recomiendo el Plan Completo. Ya se hablan, así que cada respuesta cuenta. Antes de la próxima, me la mandas y te digo si la acerca a ti.',
+            ruptura_reciente: 'Para tu caso te recomiendo el Plan Completo. En estas semanas, un mensaje de más te puede costar todo. Me mandas el primero y te digo si es el momento.',
+            mismo_techo: 'Para tu caso te recomiendo el Plan Completo. Incluye el Protocolo Mismo Techo. Y lo primero que le vayas a decir, en casa o por mensaje, me lo mandas antes y lo reviso.'
         },
         cta_final: {
             contacto_cero: 'Quiero mi plan para romper el silencio',
@@ -343,7 +356,7 @@ export default function PaginaOferta({
                                 ? <><strong style={{ color: '#facc15' }}>⚠️ Tu tiempo terminó</strong>, pero tu precio se mantiene mientras no cierres esta página.</>
                                 : offerTimerStage === 1
                                 ? <><strong style={{ color: '#facc15' }}>⏳ Sophia te dio 5 minutos más.</strong> Tu precio y tu lugar siguen reservados por:</>
-                                : 'Tu precio y tu lugar con Sophia están reservados por:'}
+                                : 'Tu precio y tu revisión con Sophia están reservados por:'}
                         </p>
                         {offerTimerStage < 2 && (
                         <p style={{ fontSize: 'clamp(1.5rem, 6vw, 2rem)', color: '#facc15', fontWeight: '900', margin: 0 }}>
@@ -439,6 +452,17 @@ export default function PaginaOferta({
                 </p>
 
                 <p style={{
+                    fontSize: 'clamp(1rem, 4vw, 1.15rem)',
+                    color: '#facc15',
+                    textAlign: 'center',
+                    lineHeight: '1.4',
+                    marginBottom: 'clamp(10px, 2.5vw, 14px)',
+                    fontWeight: '800'
+                }}>
+                    {revisionLinea}
+                </p>
+
+                <p style={{
                     fontSize: 'clamp(0.95rem, 3.8vw, 1.1rem)',
                     color: '#4ade80',
                     textAlign: 'center',
@@ -508,7 +532,7 @@ export default function PaginaOferta({
             fontWeight: '600'
         }}>
             {bloqueoConOtro
-                ? 'Para tu caso te recomiendo el Plan Completo: incluye el Protocolo La Pérdida (si ya está con otro), y te muestra el primer paso correcto para no cerrar más la puerta mientras te tiene bloqueado.'
+                ? 'Para tu caso te recomiendo el Plan Completo. Incluye el Protocolo La Pérdida, y antes de dar tu primer paso me lo cuentas y lo reviso, para no cerrar más la puerta.'
                 : scenarioContent.recomendacion_plan[scenario]}
             {' '}<span style={{ color: '#facc15' }}>El 73% de los hombres en tu caso elige el Plan Completo.</span>
         </p>
@@ -523,9 +547,21 @@ export default function PaginaOferta({
     <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.08rem)', color: 'rgba(255,255,255,0.88)', lineHeight: 1.6, margin: '0 0 12px' }}>
         Las flores que ni contestó. La cena que pagaste pensando que lo arreglaba. El regalo que te devolvió. Las noches sin dormir, las horas mirando el celular.
     </p>
-    <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.08rem)', color: 'rgba(255,255,255,0.88)', lineHeight: 1.6, margin: '0 0 12px' }}>
-        Una consulta privada con Sophia cuesta <strong style={{ color: 'white' }}>USD 297</strong>, y tiene lista de espera.
-    </p>
+    <div style={{ background: 'rgba(37,211,102,0.08)', border: '1px solid rgba(37,211,102,0.35)', borderRadius: '12px', padding: 'clamp(12px, 3vw, 16px)', margin: '0 0 12px' }}>
+        <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.08rem)', color: 'rgba(255,255,255,0.9)', lineHeight: 1.6, margin: '0 0 10px' }}>
+            Una consulta privada conmigo cuesta <strong style={{ color: 'white' }}>USD 297</strong>, y tiene lista de espera.
+        </p>
+        <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.08rem)', color: 'white', fontWeight: 700, lineHeight: 1.6, margin: '0 0 10px' }}>
+            ¿Por qué tu plan, con mi revisión incluida, cuesta 27?
+        </p>
+        <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.08rem)', color: 'rgba(255,255,255,0.9)', lineHeight: 1.6, margin: '0 0 10px' }}>
+            Porque en una consulta paso una hora escuchando tu historia. Aquí esa parte ya está hecha: tu plan se armó con lo que me respondiste hoy. Yo hago lo que más pesa: leer tu primer mensaje antes que ella.
+        </p>
+        <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.08rem)', color: 'rgba(255,255,255,0.9)', lineHeight: 1.6, margin: '0 0 6px' }}>
+            Por eso puedo dejarlo en 27. Y por eso solo lo hago con 20 hombres por día. Lo leo yo, una por una.
+        </p>
+        <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)', color: '#4ade80', fontWeight: 800, fontStyle: 'italic', margin: 0 }}>Sophia</p>
+    </div>
     <p style={{ fontSize: 'clamp(1.05rem, 4.2vw, 1.2rem)', color: '#4ade80', fontWeight: 800, lineHeight: 1.5, margin: 0, textAlign: 'center' }}>
         Hoy tienes el plan de tu caso desde $14. Menos que esa cena.
     </p>
@@ -663,38 +699,38 @@ export default function PaginaOferta({
         </div>
         <div style={{ marginBottom: 'clamp(20px, 4vw, 24px)', flex: 1 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {/* ✅ MELHORIA #8: Ancoragem de valor (limpa, sem ruído) */}
-                <div style={{
-                    background: 'rgba(234, 179, 8, 0.12)',
-                    borderRadius: '8px',
-                    padding: '10px 12px',
-                    textAlign: 'center',
-                    marginBottom: '4px'
-                }}>
-                    <span style={{ fontSize: 'clamp(0.9rem, 3.4vw, 1.05rem)', color: '#facc15', fontWeight: '800' }}>
-                        🎁 +7 bonos incluidos de regalo
-                    </span>
-                </div>
-                <div style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.1rem)', color: 'white', fontWeight: '700' }}>✅ Todo del Plan Esencial +</div>
-                {bonosOrdenados.map(b => (
-                    b.k === casoKey ? (
-                        <div key={b.k} style={{ background: 'rgba(250,204,21,0.1)', border: '1px solid rgba(250,204,21,0.45)', borderRadius: '8px', padding: '8px 10px' }}>
-                            <div style={{ fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.06em', color: '#facc15', marginBottom: '4px' }}>⭐ PROTOCOLO DE EMERGENCIA DE TU CASO</div>
-                            <div style={{ fontSize: 'clamp(0.9rem, 3.5vw, 1.05rem)', color: 'white', fontWeight: 700 }}>{b.n} <span style={{ color: '#facc15', fontWeight: '700' }}>· De ${b.v} a GRATIS</span></div>
+                {/* Teste 02/12: card em 4 grupos — revisão da Sophia em destaque, sem "De $X a GRATIS" */}
+                <div style={{ background: 'rgba(37,211,102,0.12)', border: '2px solid rgba(37,211,102,0.6)', borderRadius: '12px', padding: '12px 14px' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.06em', color: '#facc15', marginBottom: '6px' }}>⭐ LO MÁS IMPORTANTE DE TU PLAN</div>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-label="WhatsApp" style={{ flexShrink: 0 }}>
+                            <path fill="#25D366" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2z"/>
+                            <path fill="#fff" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                        </svg>
+                        <div>
+                            <div style={{ fontSize: 'clamp(1rem, 3.9vw, 1.12rem)', color: 'white', fontWeight: 900, lineHeight: 1.35 }}>{revisionTitulo}</div>
+                            <div style={{ fontSize: 'clamp(0.88rem, 3.4vw, 1rem)', color: 'rgba(255,255,255,0.88)', lineHeight: 1.45, marginTop: '4px' }}>Me mandas lo que le pensabas {viveJuntosRev ? 'decir' : 'escribir'}. Te digo si es el momento, qué cambiar y cuándo {viveJuntosRev ? 'decirlo' : 'enviarlo'}.</div>
+                            <div style={{ fontSize: 'clamp(0.88rem, 3.4vw, 1rem)', color: '#facc15', fontWeight: 800, marginTop: '6px' }}>Solo los primeros 20 hombres del día</div>
+                            <div style={{ fontSize: 'clamp(0.8rem, 3.1vw, 0.92rem)', color: 'rgba(255,255,255,0.65)', fontStyle: 'italic', marginTop: '2px' }}>Una consulta conmigo cuesta USD 297</div>
                         </div>
-                    ) : (
-                        <div key={b.k} style={{ fontSize: 'clamp(0.9rem, 3.5vw, 1.05rem)', color: 'rgba(255,255,255,0.9)' }}>{b.n} <span style={{ color: '#facc15', fontWeight: '700' }}>· De ${b.v} a GRATIS</span></div>
-                    )
-                ))}
-                <div style={{ fontSize: 'clamp(0.9rem, 3.5vw, 1.05rem)', color: 'rgba(255,255,255,0.9)', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-label="WhatsApp" style={{ flexShrink: 0 }}>
-                        <path fill="#25D366" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2z"/>
-                        <path fill="#fff" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
-                    </svg>
-                    <span>Sophia te escribe personalmente para conocer tu caso<br/><span style={{ color: '#facc15', fontWeight: 800 }}>Solo 20 hombres por día</span></span>
+                    </div>
                 </div>
-                <div style={{ fontSize: 'clamp(0.9rem, 3.5vw, 1.05rem)', color: 'rgba(255,255,255,0.7)' }}>Garantía de 90 días</div>
-                <div style={{ fontSize: 'clamp(0.85rem, 3.3vw, 0.95rem)', color: 'rgba(255,255,255,0.6)' }}>Actualizaciones de por vida <span style={{ color: '#facc15', fontWeight: '700' }}>· De $47 a GRATIS</span></div>
+                <div style={{ fontSize: 'clamp(0.9rem, 3.5vw, 1.05rem)', color: 'white', lineHeight: 1.5 }}>✅ <strong>Tu plan de 72 horas, ya armado con lo que respondiste</strong>: tu disparador clave (<span style={{ color: '#facc15', fontWeight: 700 }}>{disparadorClave.nombre}</span>), las 3 fases en orden, los errores que en tu caso cierran la puerta y la Guía Reset del Ancla.</div>
+                <div>
+                    <div style={{ fontSize: 'clamp(0.95rem, 3.7vw, 1.08rem)', color: 'white', fontWeight: 800, marginBottom: '6px' }}>Para que no improvises en ningún momento</div>
+                    {bonosOrdenados.filter(b => b.k === casoKey).map(b => (
+                        <div key={b.k} style={{ background: 'rgba(250,204,21,0.1)', border: '1px solid rgba(250,204,21,0.45)', borderRadius: '8px', padding: '8px 10px', marginBottom: '6px' }}>
+                            <div style={{ fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.06em', color: '#facc15', marginBottom: '4px' }}>⭐ PROTOCOLO DE EMERGENCIA DE TU CASO</div>
+                            <div style={{ fontSize: 'clamp(0.9rem, 3.5vw, 1.05rem)', color: 'white', fontWeight: 700 }}>{b.n}</div>
+                        </div>
+                    ))}
+                    {bonosOrdenados.filter(b => ['msgs', 'deco'].includes(b.k)).map(b => (
+                        <div key={b.k} style={{ fontSize: 'clamp(0.9rem, 3.5vw, 1.02rem)', color: 'rgba(255,255,255,0.9)', marginBottom: '4px' }}>· {b.n}</div>
+                    ))}
+                    <div style={{ fontSize: 'clamp(0.9rem, 3.5vw, 1.02rem)', color: 'rgba(255,255,255,0.9)' }}>· Los otros 2 protocolos, por si tu caso cambia</div>
+                </div>
+                <div style={{ fontSize: 'clamp(0.88rem, 3.4vw, 1rem)', color: 'rgba(255,255,255,0.8)' }}>🎁 Además: Círculo privado de hombres en tu misma situación · Regalo sorpresa · Actualizaciones de por vida</div>
+                <div style={{ fontSize: 'clamp(0.88rem, 3.4vw, 1rem)', color: '#facc15', fontWeight: 700, textAlign: 'center', marginTop: '4px' }}>Todo junto vale más de USD 379. Hoy: $27. · 🛡️ Garantía de 90 días</div>
             </div>
         </div>
         <button 
@@ -756,11 +792,17 @@ export default function PaginaOferta({
         color: 'rgba(255,255,255,0.95)',
         fontWeight: '600'
     }}>
-        🛡️ Garantía de 90 días · Riesgo cero
+        {selectedPlan === 27 ? '📲 Incluye la revisión de Sophia · 🛡️ Garantía de 90 días' : '🛡️ Garantía de 90 días · Riesgo cero'}
     </span>
 </button>
-<p style={{ textAlign: 'center', fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)', color: '#facc15', fontWeight: 800, margin: '0 0 clamp(16px, 3vw, 24px)' }}>
-    🔥 Vacantes con este precio hoy: {spotsLeft}
+<p style={{ textAlign: 'center', fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)', color: '#facc15', fontWeight: 800, margin: '0 0 4px' }}>
+    🔥 Hoy quedan {spotsLeft} de 20 revisiones de Sophia
+</p>
+<p style={{ textAlign: 'center', fontSize: 'clamp(0.78rem, 3vw, 0.88rem)', color: 'rgba(255,255,255,0.65)', margin: '0 0 clamp(14px, 3vw, 18px)' }}>
+    Tu plan lo recibes siempre. La revisión es solo para los primeros 20 del día.
+</p>
+<p style={{ fontSize: 'clamp(0.92rem, 3.7vw, 1.05rem)', color: 'rgba(255,255,255,0.9)', lineHeight: 1.55, background: 'rgba(37,211,102,0.08)', border: '1px solid rgba(37,211,102,0.35)', borderRadius: '12px', padding: 'clamp(12px, 3vw, 16px)', margin: '0 0 clamp(16px, 3vw, 24px)' }}>
+    📲 Mi WhatsApp te llega en tu correo de acceso. Me mandas lo que le pensabas escribir y te respondo: <em>"mándalo así"</em>, <em>"cámbialo así"</em> o <em>"todavía no, espera esta señal"</em>. Así no mandas nada a ciegas.
 </p>
 
                 {/* ✅ MELHORIA #6: 2 Depoimentos (Mateo + Pablo) */}
@@ -1037,7 +1079,7 @@ export default function PaginaOferta({
                         marginBottom: 'clamp(10px, 2.5vw, 12px)',
                         textAlign: 'left'
                     }}>
-                        Tu plan está hecho para que ella dé el paso en los primeros 7 días. Igual te doy 90 días para comprobarlo.
+                        La mayoría de las tiendas en internet te dan 7 días para pedir tu dinero de vuelta. Yo te doy 90.
                     </p>
                     <p style={{
                         fontSize: 'clamp(0.95rem, 3.8vw, 1.15rem)',
@@ -1046,7 +1088,7 @@ export default function PaginaOferta({
                         marginBottom: 'clamp(10px, 2.5vw, 12px)',
                         textAlign: 'left'
                     }}>
-                        Aplica tu plan. Si en 90 días ella no te escribe, no te busca y no cambia contigo, <strong style={{ color: '#4ade80' }}>te devuelvo cada centavo.</strong>
+                        Aplica tu plan. Yo misma reviso tu primer mensaje. Y si en 90 días ella no te escribe, no te busca y no cambia contigo, <strong style={{ color: '#4ade80' }}>te devuelvo cada centavo.</strong> Si con mi revisión no funcionó, no es justo que lo pagues tú.
                     </p>
                     <p style={{
                         fontSize: 'clamp(0.95rem, 3.8vw, 1.15rem)',
@@ -1213,6 +1255,87 @@ export default function PaginaOferta({
                         </details>
                         )}
 
+                        {/* Teste 02/12: FAQ da revisão */}
+                        <details style={{
+                            background: 'rgba(234, 179, 8, 0.1)',
+                            borderLeft: '4px solid #eab308',
+                            padding: 'clamp(14px, 3.5vw, 16px)',
+                            borderRadius: '8px',
+                            cursor: 'pointer'
+                        }}>
+                            <summary style={{
+                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
+                                color: '#facc15',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                listStyle: 'none'
+                            }}>
+                                "No sé qué palabras usar para que no se note que me muero por ella. ¿Me ayudas con eso?"
+                            </summary>
+                            <p style={{
+                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
+                                color: 'rgba(255,255,255,0.9)',
+                                marginTop: 'clamp(12px, 3vw, 16px)',
+                                lineHeight: '1.6'
+                            }}>
+                                <strong style={{ color: '#4ade80' }}>Para eso está la revisión.</strong> Me mandas lo que le pensabas escribir, tal cual, aunque esté largo o desordenado. Te lo devuelvo como tiene que ir y te digo cuándo mandarlo. Y si todavía no es el momento, también te lo digo.
+                            </p>
+                        </details>
+                        {scenario === 'bloqueo' && (
+                        <details style={{
+                            background: 'rgba(234, 179, 8, 0.1)',
+                            borderLeft: '4px solid #eab308',
+                            padding: 'clamp(14px, 3.5vw, 16px)',
+                            borderRadius: '8px',
+                            cursor: 'pointer'
+                        }}>
+                            <summary style={{
+                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
+                                color: '#facc15',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                listStyle: 'none'
+                            }}>
+                                "Me tiene bloqueado en todo. ¿Qué te mando, si no le puedo escribir?"
+                            </summary>
+                            <p style={{
+                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
+                                color: 'rgba(255,255,255,0.9)',
+                                marginTop: 'clamp(12px, 3vw, 16px)',
+                                lineHeight: '1.6'
+                            }}>
+                                Me cuentas lo que pensabas hacer: buscarla por otro lado, escribirle a una amiga, esperar. Te digo si ese es tu primer paso o si te cierra más la puerta.
+                            </p>
+                        </details>
+                        )}
+                        {viveJuntosRev && (
+                        <details style={{
+                            background: 'rgba(234, 179, 8, 0.1)',
+                            borderLeft: '4px solid #eab308',
+                            padding: 'clamp(14px, 3.5vw, 16px)',
+                            borderRadius: '8px',
+                            cursor: 'pointer'
+                        }}>
+                            <summary style={{
+                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
+                                color: '#facc15',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                listStyle: 'none'
+                            }}>
+                                "Vivimos juntos. No le voy a mandar un mensaje, la veo todos los días."
+                            </summary>
+                            <p style={{
+                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
+                                color: 'rgba(255,255,255,0.9)',
+                                marginTop: 'clamp(12px, 3vw, 16px)',
+                                lineHeight: '1.6'
+                            }}>
+                                Entonces me mandas lo que le vas a decir. La primera conversación que no sea de cuentas ni de horarios. Te digo si suena a lo de siempre o a alguien que ella no conoce.
+                            </p>
+                        </details>
+                        )}
+
                         {/* Pergunta 2 */}
                         <details style={{
                             background: 'rgba(234, 179, 8, 0.1)',
@@ -1364,7 +1487,7 @@ export default function PaginaOferta({
                         <strong style={{ color: '#f87171' }}>Camino 1:</strong> cerrar esta página y seguir igual. {camino1}
                     </p>
                     <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.08rem)', color: 'rgba(255,255,255,0.95)', lineHeight: 1.6, margin: '0 0 12px' }}>
-                        <strong style={{ color: '#4ade80' }}>Camino 2:</strong> empezar hoy tu Ventana de 72 horas, con tu disparador, en el orden correcto. Sin rogar. Sin perseguirla. Y con 90 días para comprobarlo.
+                        <strong style={{ color: '#4ade80' }}>Camino 2:</strong> empezar hoy tu Ventana de 72 horas, con tu disparador, en el orden correcto. Sin rogar. Sin perseguirla. Con tu primer mensaje revisado por mí, y 90 días para comprobarlo.
                     </p>
                     <p style={{ fontSize: 'clamp(0.9rem, 3.6vw, 1rem)', color: '#facc15', fontWeight: 700, textAlign: 'center', margin: 0 }}>
                         Tu precio especial es solo para hoy, mientras estés en esta página.
