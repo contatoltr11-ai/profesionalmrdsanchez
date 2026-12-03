@@ -730,7 +730,9 @@ export default function PaginaOferta({
                         </svg>
                         <div>
                             <div style={{ fontSize: 'clamp(1rem, 3.9vw, 1.12rem)', color: 'white', fontWeight: 900, lineHeight: 1.35 }}>{revisionTitulo}</div>
-                            <div style={{ fontSize: 'clamp(0.88rem, 3.4vw, 1rem)', color: 'rgba(255,255,255,0.88)', lineHeight: 1.45, marginTop: '4px' }}>Me mandas lo que le pensabas {viveJuntosRev ? 'decir' : 'escribir'}. Te digo si es el momento, qué cambiar y cuándo {viveJuntosRev ? 'decirlo' : 'enviarlo'}.</div>
+                            <div style={{ fontSize: 'clamp(0.88rem, 3.4vw, 1rem)', color: 'rgba(255,255,255,0.88)', lineHeight: 1.45, marginTop: '4px' }}>{scenario === 'bloqueo'
+                                ? 'Mientras te tiene bloqueado, me cuentas lo que pensabas hacer y te digo si es tu primer paso o si te cierra más la puerta. Y el día que te desbloquee, el primer mensaje que le mandes lo leo yo antes.'
+                                : <>Me mandas lo que le pensabas {viveJuntosRev ? 'decir' : 'escribir'}. Te digo si es el momento, qué cambiar y cuándo {viveJuntosRev ? 'decirlo' : 'enviarlo'}.</>}</div>
                             <div style={{ fontSize: 'clamp(0.88rem, 3.4vw, 1rem)', color: '#facc15', fontWeight: 800, marginTop: '6px' }}>Solo los primeros 20 hombres del día</div>
                             <div style={{ fontSize: 'clamp(0.8rem, 3.1vw, 0.92rem)', color: 'rgba(255,255,255,0.65)', fontStyle: 'italic', marginTop: '2px' }}>Una consulta conmigo cuesta USD 297</div>
                         </div>
@@ -824,7 +826,10 @@ export default function PaginaOferta({
     Tu plan lo recibes siempre. La revisión es solo para los primeros 20 del día.
 </p>
 <p style={{ fontSize: 'clamp(0.92rem, 3.7vw, 1.05rem)', color: 'rgba(255,255,255,0.9)', lineHeight: 1.55, background: 'rgba(37,211,102,0.08)', border: '1px solid rgba(37,211,102,0.35)', borderRadius: '12px', padding: 'clamp(12px, 3vw, 16px)', margin: '0 0 clamp(16px, 3vw, 24px)' }}>
-    📲 Mi WhatsApp te llega en tu correo de acceso. Me mandas lo que le pensabas escribir y te respondo: <em>"mándalo así"</em>, <em>"cámbialo así"</em> o <em>"todavía no, espera esta señal"</em>. Así no mandas nada a ciegas.
+    {/* Lab 02/12: bloqueado não tem a quem escrever → revisão do primeiro passo e do mensaje do desbloqueio */}
+    {scenario === 'bloqueo'
+        ? <>📲 Mi WhatsApp te llega en tu correo de acceso. Me cuentas lo que pensabas hacer (buscarla desde otra cuenta, escribirle a una amiga, esperar) y te digo si es tu primer paso. Y el día que te desbloquee, me mandas tu mensaje antes que a ella. Así no la pierdes justo cuando abre la puerta.</>
+        : <>📲 Mi WhatsApp te llega en tu correo de acceso. Me mandas lo que le pensabas escribir y te respondo: <em>"mándalo así"</em>, <em>"cámbialo así"</em> o <em>"todavía no, espera esta señal"</em>. Así no mandas nada a ciegas.</>}
 </p>
 
                 {/* ✅ MELHORIA #6: 2 Depoimentos (Mateo + Pablo) */}
@@ -1171,8 +1176,9 @@ export default function PaginaOferta({
                     const primera = porCaso[faqPrimero] || pablo;
                     const lista: Faq[] = [
                         primera,
-                        revision,
+                        // Lab 02/12: bloqueado vê "¿Qué te mando, si no le puedo escribir?" antes do Ricardo
                         ...(scenario === 'bloqueo' ? [revBloqueo] : []),
+                        revision,
                         ...(viveJuntosRev ? [revJuntos] : []),
                         ...(primera.k === 'pablo' ? [] : [pablo]),
                         ...generales,
