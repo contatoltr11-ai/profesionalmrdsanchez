@@ -65,9 +65,12 @@ export default function PaginaOferta({
         return () => { obs.disconnect(); window.removeEventListener('scroll', onScroll); };
     }, []);
     const showSticky = passedPlans && !Object.values(visibleTargets).some(Boolean);
+    // Lab 02/12: botão fixo volta ao card do $27 (recomendado) e o seleciona
+    const plan27Ref = useRef<HTMLDivElement>(null);
     const goToPlanes = () => {
         ga4Tracking.offerStickyClick();
-        const el = plansRef.current;
+        setSelectedPlan(27);
+        const el = plan27Ref.current || plansRef.current;
         if (!el) return;
         const bar = document.querySelector('.progress-bar-container') as HTMLElement | null;
         const top = el.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 12;
@@ -648,7 +651,7 @@ export default function PaginaOferta({
         </button>
     </div>
     {/* PLANO 2: TOTAL (RECOMENDADO) - $27 */}
-    <div style={{
+    <div ref={plan27Ref} style={{
         background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(74, 222, 128, 0.1))',
         border: selectedPlan === 27 ? '4px solid #10b981' : '3px solid rgba(16, 185, 129, 0.5)',
         borderRadius: '16px',
@@ -1120,365 +1123,54 @@ export default function PaginaOferta({
                     </div>
                 </div>
 
-                {/* ✅ MELHORIA #10: FAQ expandido (4 perguntas) */}
-                <div style={{
-                    background: 'rgba(0,0,0,0.3)',
-                    border: '2px solid rgba(255,255,255,0.1)',
-                    borderRadius: '16px',
-                    padding: 'clamp(14px, 3.5vw, 20px)',
-                    marginBottom: 'clamp(20px, 4vw, 32px)'
-                }}>
-                    <h3 style={{
-                        fontSize: 'clamp(1.15rem, 4.5vw, 1.4rem)',
-                        color: 'white',
-                        fontWeight: '900',
-                        textAlign: 'center',
-                        marginBottom: 'clamp(14px, 3vw, 18px)'
-                    }}>
-                        Preguntas frecuentes
-                    </h3>
-
-                    <div style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 'clamp(10px, 2.5vw, 14px)'
-                    }}>
-                        {/* Mecanismo v2: FAQ com nomes (Martín, Esteban, Marcos; ids internos rafael/silvio/tiago mantidos) */}
-                        {faqPrimero === 'rafael' && (
-                        <details open={faqPrimero === 'rafael'} style={{ order: faqPrimero === 'rafael' ? -1 : 0,
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                Martín: "Me bloqueó en todo. ¿Funciona igual?"
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>✅ Funciona, Martín.</strong> El bloqueo es su lado racional defendiéndose. Tu plan no empieza con mensajes: ella nota el cambio por lo que ve de ti. Y te dice cuándo y cómo reaparecer cuando te desbloquee.
+                {/* Lab 02/12: FAQ "pregunta de cliente" (Derick / PROPOSTA-v1 C.6): a pergunta já é um resultado e aparece mesmo fechada */}
+                {(() => {
+                    type Faq = { k: string; q: string; lead: string; a: string };
+                    const porCaso: Record<string, Faq> = {
+                        rafael: { k: 'rafael', q: 'Martín: "Dejé de insistir, seguí la Fase 1 y me desbloqueó. ¿Ya le escribo o espero?"', lead: 'Espera un poco más, Martín.', a: 'Que te desbloquee es la primera señal, pero todavía no es la invitación. Si le escribes hoy, ella confirma que sigues igual. Tu plan te dice qué señal tiene que llegar antes de reaparecer. Y ese primer mensaje me lo mandas antes, para que no te vuelva a bloquear.' },
+                        tiago: { k: 'tiago', q: 'Santiago: "Está con otro. Dejé de competir con él y ahora ella me pregunta cómo estoy. ¿Lo va a dejar?"', lead: 'Vas bien, Santiago.', a: 'Una relación que empieza justo después de una ruptura casi nunca es amor: es una anestesia para no sentir lo que dejó contigo. Tu disparador es La Pérdida. El Protocolo La Pérdida (en el Plan Completo) te dice qué hacer ahora que te pregunta y, sobre todo, qué no hacer, para que sea ella la que se aleje de él.' },
+                        jorge: { k: 'jorge', q: 'Jorge: "Vivimos juntos como dos desconocidos. Ayer me dijo que me nota distinto. ¿Ya le hablo de volver?"', lead: 'Todavía no, Jorge.', a: 'Eso es La Nostalgia trabajando: ella te está volviendo a mirar. Si ahora le pides hablar de la relación, vuelve a sentir presión. El Protocolo Mismo Techo (en el Plan Completo) te dice cuánto esperar y cómo dejar que sea ella la que lo saque.' },
+                        daniel: { k: 'daniel', q: 'Daniel: "Solo hablábamos de los niños y de las cuentas. Esta semana me preguntó cómo me he sentido. ¿Voy bien?"', lead: 'Muy bien, Daniel.', a: 'Cuando una mujer que solo te hablaba de lo necesario te pregunta por ti, la puerta ya se movió. No la empujes. El Protocolo Mismo Techo (en el Plan Completo) te dice cómo seguir en cada conversación para que ella note el cambio sin que se lo digas.' },
+                        marcos: { k: 'marcos', q: 'Marcos: "Pasaron 8 meses sin hablarnos. Un día me escribió que quería hablar. ¿Cómo hago para no arruinarlo?"', lead: 'Ya hiciste lo más difícil, Marcos.', a: 'Y fíjate: el tiempo no jugó en tu contra. Después de meses, ella bajó la guardia. Ahora tu plan está en La Pérdida: qué hacer en ese encuentro, qué no sacar todavía y cómo saber si está volviendo de verdad.' },
+                        silvio: { k: 'silvio', q: 'Esteban: "Le rogué las primeras semanas. Paré, seguí el plan y una noche me llamó: no puede tirar todo a la basura. ¿Ya volvimos?"', lead: 'Casi, Esteban.', a: 'Esa llamada es La Pérdida: sintió que te podía perder. Ahora es cuando más hombres lo arruinan por apurarse. Tu plan te dice cómo responderle y qué esperar antes de hablar de volver. Y lo que le vayas a decir, me lo mandas antes.' },
+                    };
+                    const pablo: Faq = { k: 'pablo', q: 'Pablo: "Al noveno día ella me dijo que me quede. ¿Es normal que pase tan rápido?"', lead: 'Pasa más de lo que crees, Pablo.', a: 'Tu Ventana de 72 horas empieza hoy. Muchos hombres ven la primera señal en esos 3 días, y en 7 días la mayoría ya recibe un mensaje de ella. Si ella necesita más tiempo, tienes 90 días de garantía.' };
+                    const revision: Faq = { k: 'ricardo', q: 'Ricardo: "Le iba a mandar un mensaje largo. Sophia me dijo: todavía no. A los tres días me escribió ella. ¿Es normal?"', lead: 'Pasa seguido, Ricardo.', a: 'Ese mensaje largo era el que deja ver que te mueres por ella, y eso la aleja. Para eso está la revisión: me mandas lo que le pensabas escribir, tal cual, aunque esté largo o desordenado. Te digo si es el momento, qué cambiar y cuándo mandarlo.' };
+                    const revBloqueo: Faq = { k: 'rev_bloqueo', q: '"Me tiene bloqueado en todo. ¿Qué te mando, si no le puedo escribir?"', lead: '', a: 'Me cuentas lo que pensabas hacer: buscarla por otro lado, escribirle a una amiga, esperar. Te digo si ese es tu primer paso o si te cierra más la puerta.' };
+                    const revJuntos: Faq = { k: 'rev_juntos', q: '"Vivimos juntos. No le voy a mandar un mensaje, la veo todos los días."', lead: '', a: 'Entonces me mandas lo que le vas a decir. La primera conversación que no sea de cuentas ni de horarios. Te digo si suena a lo de siempre o a alguien que ella no conoce.' };
+                    const generales: Faq[] = [
+                        { k: 'raul', q: 'Raúl: "Me dijo que necesitaba tiempo. No le rogué y seguí la Fase 1. Ahora reacciona a mis historias, hasta a las viejas. ¿Es bueno?"', lead: 'Es muy bueno, Raúl.', a: 'Cuando ella te pide tiempo, estás en una ventana. Si ese tiempo se vuelve rutina, se convierte en ruptura. Por eso tu plan le da al silencio un objetivo y una fecha. Que vea tus historias viejas es La Nostalgia: te está recordando.' },
+                        { k: 'gustavo', q: 'Gustavo: "Hice contacto cero dos meses y nada. Con el plan, a los pocos días me escribió. ¿Por qué ahora sí?"', lead: 'Porque el contacto cero solo la acostumbra a vivir sin ti, Gustavo.', a: 'Ella no sabía si te habías rendido. En tu plan, el silencio tiene un objetivo: que ella note algo nuevo en ti, en el orden correcto. Así la curiosidad le gana al orgullo.' },
+                        { k: 'eduardo', q: 'Eduardo: "Tengo 46 años y ya había pagado tres cursos. Este fue el primero que me habló de mi caso. ¿Funciona aunque no use redes?"', lead: 'Funciona, Eduardo.', a: 'No tienes que subir fotos ni volverte otro. Tu plan parte de lo que respondiste: cuánto tiempo llevan, si hay hijos, si todavía se ven. Ella nota el cambio en cómo le hablas y en cómo reaccionas, no en Instagram.' },
+                    ];
+                    const primera = porCaso[faqPrimero] || pablo;
+                    const lista: Faq[] = [
+                        primera,
+                        revision,
+                        ...(scenario === 'bloqueo' ? [revBloqueo] : []),
+                        ...(viveJuntosRev ? [revJuntos] : []),
+                        ...(primera.k === 'pablo' ? [] : [pablo]),
+                        ...generales,
+                    ];
+                    return (
+                        <div style={{ background: 'rgba(0,0,0,0.3)', border: '2px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: 'clamp(14px, 3.5vw, 20px)', marginBottom: 'clamp(20px, 4vw, 32px)' }}>
+                            <h3 style={{ fontSize: 'clamp(1.15rem, 4.5vw, 1.4rem)', color: 'white', fontWeight: 900, textAlign: 'center', margin: '0 0 8px' }}>¿Sigues aquí?</h3>
+                            <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)', color: 'rgba(255,255,255,0.85)', lineHeight: 1.55, textAlign: 'center', margin: '0 0 clamp(14px, 3vw, 18px)' }}>
+                                Entonces algo todavía no te deja tranquilo. Te respondo con lo que me escriben los hombres que ya empezaron su plan.
                             </p>
-                        </details>
-                        )}
-                        {faqPrimero === 'silvio' && (
-                        <details open={faqPrimero === 'silvio'} style={{ order: faqPrimero === 'silvio' ? -1 : 0,
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                Esteban: "Terminamos hace una semana. ¿Es muy pronto?"
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>Es el mejor momento, Esteban.</strong> Las primeras semanas son cuando más hombres hunden el Ancla del Dolor: ruegan, mandan textos largos, regalos. Quien empieza ahora, empieza antes de arruinarlo.
-                            </p>
-                        </details>
-                        )}
-                        {faqPrimero === 'marcos' && (
-                        <details open={faqPrimero === 'marcos'} style={{ order: faqPrimero === 'marcos' ? -1 : 0,
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                Marcos: "Pasaron 8 meses. ¿Ya es tarde?"
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>No, Marcos.</strong> Lo que vivieron no se borra en unos meses. Lo que cambia es el primer paso, y tu plan te dice exactamente cuál es en tu caso.
-                            </p>
-                        </details>
-                        )}
-                        {/* Pergunta 1 */}
-                        {faqPrimero === 'tiago' && (
-                        <details open={faqPrimero === 'tiago'} style={{ order: faqPrimero === 'tiago' ? -1 : 0,
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                Santiago: "Ya está con otro. ¿Funciona igual?"
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>✅ Sí, Santiago.</strong> La mayoría de las veces esa relación es una anestesia para no sentir lo que dejó contigo. No vas a competir con él: tu disparador es La Pérdida, 
-                                y el Protocolo La Pérdida (si ya está con otro) te dice qué hacer y qué no, para no empujarla más hacia él.
-                            </p>
-                        </details>
-                        )}
-
-                        {/* Teste 02/12: FAQ da revisão */}
-                        <details style={{
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                "No sé qué palabras usar para que no se note que me muero por ella. ¿Me ayudas con eso?"
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>Para eso está la revisión.</strong> Me mandas lo que le pensabas escribir, tal cual, aunque esté largo o desordenado. Te lo devuelvo como tiene que ir y te digo cuándo mandarlo. Y si todavía no es el momento, también te lo digo.
-                            </p>
-                        </details>
-                        {scenario === 'bloqueo' && (
-                        <details style={{
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                "Me tiene bloqueado en todo. ¿Qué te mando, si no le puedo escribir?"
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                Me cuentas lo que pensabas hacer: buscarla por otro lado, escribirle a una amiga, esperar. Te digo si ese es tu primer paso o si te cierra más la puerta.
-                            </p>
-                        </details>
-                        )}
-                        {viveJuntosRev && (
-                        <details style={{
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                "Vivimos juntos. No le voy a mandar un mensaje, la veo todos los días."
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                Entonces me mandas lo que le vas a decir. La primera conversación que no sea de cuentas ni de horarios. Te digo si suena a lo de siempre o a alguien que ella no conoce.
-                            </p>
-                        </details>
-                        )}
-
-                        {/* Pergunta 2 */}
-                        <details style={{
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                ¿Cuánto tiempo lleva ver resultados?
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>Tu Ventana de 72 horas empieza hoy.</strong> 
-                                Muchos hombres ven la primera señal en esos 3 días, y en 7 días la mayoría ya recibe un mensaje de ella.
-                                Si ella necesita más tiempo, tienes 90 días de garantía.
-                            </p>
-                        </details>
-
-                        {/* 19/11: FAQ própria para SÓLO TEMAS NECESARIOS (só aparece para eles, aberta e primeiro) */}
-                        {faqPrimero === 'daniel' && (
-                        <details open style={{ order: -1,
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                Daniel: "Solo hablamos de lo necesario (hijos, cuentas, trabajo). ¿Sirve?"
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>✅ Sí, Daniel.</strong> Es una de las mejores puertas: ya tienen un canal y ella no lo cerró. El Plan Completo incluye el Protocolo Mismo Techo: cómo comportarte en cada intercambio para que ella note el cambio sin que se lo digas.
-                            </p>
-                        </details>
-                        )}
-
-                        {/* Pergunta 3 (NOVA) */}
-                        {faqPrimero === 'jorge' && (
-                        <details open={faqPrimero === 'jorge'} style={{ order: faqPrimero === 'jorge' ? -1 : 0,
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                Jorge: "Todavía vivimos juntos y tenemos hijos. ¿Sirve?"
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>✅ Sí, Jorge.</strong> Es de los casos más comunes. El Plan Completo incluye el Protocolo Mismo Techo, solo para cuando la ves todos los días y no puedes desaparecer.
-                            </p>
-                        </details>
-                        )}
-
-                        {/* Pergunta 4 (NOVA) */}
-                        <details style={{
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                ¿Tengo que hacer contacto cero?
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>No.</strong> El contacto cero es desaparecer y esperar a que ella decida, y así se acostumbra a vivir sin ti. En tu plan, el silencio tiene un objetivo y una fecha: sabes qué tiene que notar en ti, cuándo reaparecer y qué no hacer nunca.</p>
-                        </details>
-
-                        {/* Pergunta 5 (TESTE 3) */}
-                        <details style={{
-                            background: 'rgba(234, 179, 8, 0.1)',
-                            borderLeft: '4px solid #eab308',
-                            padding: 'clamp(14px, 3.5vw, 16px)',
-                            borderRadius: '8px',
-                            cursor: 'pointer'
-                        }}>
-                            <summary style={{
-                                fontSize: 'clamp(1rem, 4vw, 1.15rem)',
-                                color: '#facc15',
-                                fontWeight: '700',
-                                cursor: 'pointer',
-                                listStyle: 'none'
-                            }}>
-                                Andrés: "Ya probé de todo y otros cursos. ¿Por qué esto sería distinto?"
-                            </summary>
-                            <p style={{
-                                fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)',
-                                color: 'rgba(255,255,255,0.9)',
-                                marginTop: 'clamp(12px, 3vw, 16px)',
-                                lineHeight: '1.6'
-                            }}>
-                                <strong style={{ color: '#4ade80' }}>Porque todo lo que probaste le habló a su lado racional</strong>: cartas, disculpas, contacto cero. Este plan le habla al lado que decide de quién se enamora. Y no está pensado para chicos de 20 años: parte de tu caso, de lo que respondiste y de en qué punto están hoy.
-                            </p>
-                        </details>
-
-
-                    </div>
-                </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 2.5vw, 14px)' }}>
+                                {lista.map((f, i) => (
+                                    <details key={f.k} open={i === 0} style={{ background: 'rgba(234, 179, 8, 0.1)', borderLeft: '4px solid #eab308', padding: 'clamp(14px, 3.5vw, 16px)', borderRadius: '8px', cursor: 'pointer' }}>
+                                        <summary style={{ fontSize: 'clamp(1rem, 4vw, 1.15rem)', color: '#facc15', fontWeight: 700, cursor: 'pointer', listStyle: 'none' }}>{f.q}</summary>
+                                        <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)', color: 'rgba(255,255,255,0.9)', marginTop: 'clamp(12px, 3vw, 16px)', lineHeight: 1.6 }}>
+                                            {f.lead && <><strong style={{ color: '#4ade80' }}>{f.lead}</strong>{' '}</>}{f.a}
+                                        </p>
+                                    </details>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                })()}
 
                 {/* Mecanismo v2: fechamento "Tienes dos caminos" (modelo Julio/Vabo) */}
                 <div style={{ background: 'rgba(0,0,0,0.35)', border: '2px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: 'clamp(16px, 4vw, 22px)', marginBottom: 'clamp(16px, 4vw, 22px)' }}>
@@ -1631,9 +1323,9 @@ export default function PaginaOferta({
                         fontWeight: 900, fontSize: '1.05rem', lineHeight: 1.25, cursor: 'pointer'
                     }}
                 >
-                    👆 Volver a mi plan · desde USD 14
+                    👆 Volver a mi plan · USD 27
                     <span style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, opacity: 0.95, marginTop: '2px' }}>
-                        Armado para tu caso · Garantía de 90 días
+                        Con la revisión de Sophia · Garantía de 90 días
                     </span>
                 </button>
             </div>
