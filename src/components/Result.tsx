@@ -152,7 +152,7 @@ export default function Result({ onNavigate }: ResultProps) {
                 }
                 return prev;
             });
-        }, 45000);
+        }, 180000); // 02/12: revisiones caem 1 a cada 3 min (era 45 s)
 
         const buyingInterval = setInterval(() => {
             setPeopleBuying(prev => {

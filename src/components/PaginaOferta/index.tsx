@@ -563,7 +563,7 @@ export default function PaginaOferta({
         <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)', color: '#4ade80', fontWeight: 800, fontStyle: 'italic', margin: 0 }}>Sophia</p>
     </div>
     <p style={{ fontSize: 'clamp(1.05rem, 4.2vw, 1.2rem)', color: '#4ade80', fontWeight: 800, lineHeight: 1.5, margin: 0, textAlign: 'center' }}>
-        Hoy tienes el plan de tu caso desde $14. Menos que esa cena.
+        Hoy tienes tu plan desde $14, y con mi revisión por $27. Menos que esa cena.
     </p>
 </div>
 
