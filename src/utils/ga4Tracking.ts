@@ -68,6 +68,11 @@ class GA4Tracking {
     });
   }
 
+  // Lab 02/12: blocos da oferta vistos (1 vez por visita) e FAQ aberto. Nome do bloco vai no nome do evento.
+  offerSection(eventName: string) {
+    this.sendEvent(eventName, { page: 'oferta' });
+  }
+
   // Bloco 1 (19/11): botão fixo da oferta (depois dos planos) que volta ao card do Plan Completo
   offerStickyClick() {
     this.sendEvent('cta_click', {

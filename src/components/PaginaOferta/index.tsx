@@ -64,6 +64,23 @@ export default function PaginaOferta({
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => { obs.disconnect(); window.removeEventListener('scroll', onScroll); };
     }, []);
+    // Lab 02/12: cada bloco da oferta (data-of) dispara um evento GA4 quando entra na tela, 1 vez por visita
+    const sentOf = useRef<Set<string>>(new Set());
+    useEffect(() => {
+        const els = Array.from(document.querySelectorAll<HTMLElement>('[data-of]'));
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                const name = (e.target as HTMLElement).dataset.of;
+                if (e.isIntersecting && name && !sentOf.current.has(name)) {
+                    sentOf.current.add(name);
+                    ga4Tracking.offerSection(name);
+                    obs.unobserve(e.target);
+                }
+            });
+        }, { rootMargin: '0px 0px -30% 0px' });
+        els.forEach(el => obs.observe(el));
+        return () => obs.disconnect();
+    }, []);
     const showSticky = passedPlans && !Object.values(visibleTargets).some(Boolean);
     // Lab 02/12: botão fixo volta ao card do $27 (recomendado) e o seleciona
     const plan27Ref = useRef<HTMLDivElement>(null);
@@ -303,6 +320,7 @@ export default function PaginaOferta({
             {/* Transição pré-oferta */}
             <div 
                 ref={preOfferRef}
+                data-of="of_01_topo"
                 className="pre-offer-transition-section fade-in of4-root"
                 style={{
                     marginBottom: 'clamp(24px, 5vw, 32px)',
@@ -375,7 +393,7 @@ export default function PaginaOferta({
                 {/* Etapa 2 (19/11): fotos triste/feliz removidas (homem ~25 anos, fora do público; encurta a página) */}
 
 {/* ✅ MELHORIA #4: Estatísticas de prova social */}
-<div style={{
+<div data-of="of_02_linea_tiempo" style={{
     background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(74, 222, 128, 0.1))',
     border: '2px solid rgba(16, 185, 129, 0.3)',
     borderRadius: '16px',
@@ -543,7 +561,7 @@ export default function PaginaOferta({
 </div>
 
 {/* Mecanismo v2 (19/11/2026): âncora "¿Cuánto ya gastaste?" (modelo Mariana Vabo) */}
-<div style={{ background: 'rgba(0,0,0,0.35)', border: '2px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: 'clamp(16px, 4vw, 22px)', marginBottom: 'clamp(20px, 4vw, 28px)' }}>
+<div data-of="of_03_cuanto_gastaste" style={{ background: 'rgba(0,0,0,0.35)', border: '2px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: 'clamp(16px, 4vw, 22px)', marginBottom: 'clamp(20px, 4vw, 28px)' }}>
     <h3 style={{ fontSize: 'clamp(1.15rem, 4.8vw, 1.45rem)', color: 'white', fontWeight: 900, textAlign: 'center', margin: '0 0 12px' }}>
         ¿Cuánto ya gastaste tratando de recuperarla?
     </h3>
@@ -577,7 +595,7 @@ export default function PaginaOferta({
 </div>
 
 {/* ✅ MELHORIA #5: 2 Planos lado a lado ($14 / $27) */}
-<div ref={plansRef} style={{
+<div ref={plansRef} data-of="of_04_planes" style={{
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
     gap: 'clamp(20px, 4vw, 24px)',
@@ -760,6 +778,7 @@ export default function PaginaOferta({
 {/* ✅ CTA PRINCIPAL - POSIÇÃO OTIMIZADA (logo após os planos) */}
 <button
     ref={mainCtaRef}
+    data-of="of_05_cta_principal"
     className="cta-button btn-green btn-size-4 btn-animation-pulse"
     onClick={onCTAClick}
     style={{
@@ -809,7 +828,7 @@ export default function PaginaOferta({
 </p>
 
                 {/* ✅ MELHORIA #6: 2 Depoimentos (Mateo + Pablo) */}
-                <div style={{
+                <div data-of="of_06_testimonios" style={{
                     marginTop: 'clamp(20px, 4vw, 32px)',
                     marginBottom: 'clamp(20px, 4vw, 32px)'
                 }}>
@@ -1055,7 +1074,7 @@ export default function PaginaOferta({
                 {/* CTA secundário removido - já está após os planos */}
 
                 {/* ✅ MELHORIA #9: Garantia compactada */}
-                <div style={{
+                <div data-of="of_07_garantia" style={{
                     background: 'linear-gradient(135deg, rgba(74, 222, 128, 0.15), rgba(16, 185, 129, 0.1))',
                     border: '3px solid rgba(74, 222, 128, 0.4)',
                     borderRadius: '16px',
@@ -1153,7 +1172,7 @@ export default function PaginaOferta({
                         ...generales,
                     ];
                     return (
-                        <div style={{ background: 'rgba(0,0,0,0.3)', border: '2px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: 'clamp(14px, 3.5vw, 20px)', marginBottom: 'clamp(20px, 4vw, 32px)' }}>
+                        <div data-of="of_08_faq" style={{ background: 'rgba(0,0,0,0.3)', border: '2px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: 'clamp(14px, 3.5vw, 20px)', marginBottom: 'clamp(20px, 4vw, 32px)' }}>
                             <h3 style={{ fontSize: 'clamp(1.15rem, 4.5vw, 1.4rem)', color: 'white', fontWeight: 900, textAlign: 'center', margin: '0 0 8px' }}>¿Sigues aquí?</h3>
                             <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)', color: 'rgba(255,255,255,0.85)', lineHeight: 1.55, textAlign: 'center', margin: '0 0 clamp(14px, 3vw, 18px)' }}>
                                 Entonces algo todavía no te deja tranquilo. Te respondo con lo que me escriben los hombres que ya empezaron su plan.
@@ -1161,7 +1180,7 @@ export default function PaginaOferta({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 2.5vw, 14px)' }}>
                                 {lista.map((f, i) => (
                                     <details key={f.k} open={i === 0} style={{ background: 'rgba(234, 179, 8, 0.1)', borderLeft: '4px solid #eab308', padding: 'clamp(14px, 3.5vw, 16px)', borderRadius: '8px', cursor: 'pointer' }}>
-                                        <summary style={{ fontSize: 'clamp(1rem, 4vw, 1.15rem)', color: '#facc15', fontWeight: 700, cursor: 'pointer', listStyle: 'none' }}>{f.q}</summary>
+                                        <summary onClick={e => { const d = e.currentTarget.parentElement as HTMLDetailsElement | null; if (d && !d.open && !sentOf.current.has('of_faq_abierta')) { sentOf.current.add('of_faq_abierta'); ga4Tracking.offerSection('of_faq_abierta'); } }} style={{ fontSize: 'clamp(1rem, 4vw, 1.15rem)', color: '#facc15', fontWeight: 700, cursor: 'pointer', listStyle: 'none' }}>{f.q}</summary>
                                         <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.05rem)', color: 'rgba(255,255,255,0.9)', marginTop: 'clamp(12px, 3vw, 16px)', lineHeight: 1.6 }}>
                                             {f.lead && <><strong style={{ color: '#4ade80' }}>{f.lead}</strong>{' '}</>}{f.a}
                                         </p>
@@ -1173,7 +1192,7 @@ export default function PaginaOferta({
                 })()}
 
                 {/* Mecanismo v2: fechamento "Tienes dos caminos" (modelo Julio/Vabo) */}
-                <div style={{ background: 'rgba(0,0,0,0.35)', border: '2px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: 'clamp(16px, 4vw, 22px)', marginBottom: 'clamp(16px, 4vw, 22px)' }}>
+                <div data-of="of_09_dos_caminos" style={{ background: 'rgba(0,0,0,0.35)', border: '2px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: 'clamp(16px, 4vw, 22px)', marginBottom: 'clamp(16px, 4vw, 22px)' }}>
                     <h3 style={{ fontSize: 'clamp(1.2rem, 5vw, 1.5rem)', color: 'white', fontWeight: 900, textAlign: 'center', margin: '0 0 14px' }}>Tienes dos caminos</h3>
                     <p style={{ fontSize: 'clamp(0.95rem, 3.8vw, 1.08rem)', color: 'rgba(255,255,255,0.85)', lineHeight: 1.6, margin: '0 0 12px' }}>
                         <strong style={{ color: '#f87171' }}>Camino 1:</strong> cerrar esta página y seguir igual. {camino1}
@@ -1189,6 +1208,7 @@ export default function PaginaOferta({
                 {/* CTA final secundário */}
                 <button
                     ref={finalCtaRef}
+                    data-of="of_10_cta_final"
                     className="cta-button btn-green btn-size-4 btn-animation-pulse"
                     onClick={onCTAClick}
                     style={{
