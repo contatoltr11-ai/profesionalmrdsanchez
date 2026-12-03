@@ -829,6 +829,8 @@ export default function PaginaOferta({
     {/* Lab 02/12: bloqueado não tem a quem escrever → revisão do primeiro passo e do mensaje do desbloqueio */}
     {scenario === 'bloqueo'
         ? <>📲 Mi WhatsApp te llega en tu correo de acceso. Me cuentas lo que pensabas hacer (buscarla desde otra cuenta, escribirle a una amiga, esperar) y te digo si es tu primer paso. Y el día que te desbloquee, me mandas tu mensaje antes que a ella. Así no la pierdes justo cuando abre la puerta.</>
+        : viveJuntosRev
+        ? <>📲 Mi WhatsApp te llega en tu correo de acceso. Me mandas lo que le vas a decir en casa, o lo que le pensabas escribir, y te respondo: <em>"díselo así"</em>, <em>"cámbialo así"</em> o <em>"todavía no, espera esta señal"</em>. Así no vuelven a la misma conversación de siempre.</>
         : <>📲 Mi WhatsApp te llega en tu correo de acceso. Me mandas lo que le pensabas escribir y te respondo: <em>"mándalo así"</em>, <em>"cámbialo así"</em> o <em>"todavía no, espera esta señal"</em>. Así no mandas nada a ciegas.</>}
 </p>
 
@@ -1176,10 +1178,10 @@ export default function PaginaOferta({
                     const primera = porCaso[faqPrimero] || pablo;
                     const lista: Faq[] = [
                         primera,
-                        // Lab 02/12: bloqueado vê "¿Qué te mando, si no le puedo escribir?" antes do Ricardo
+                        // Lab 02/12: bloqueado e quem mora junto veem a pergunta do caso deles antes do Ricardo
                         ...(scenario === 'bloqueo' ? [revBloqueo] : []),
-                        revision,
                         ...(viveJuntosRev ? [revJuntos] : []),
+                        revision,
                         ...(primera.k === 'pablo' ? [] : [pablo]),
                         ...generales,
                     ];
